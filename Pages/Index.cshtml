@@ -1,0 +1,147 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Racha's Animated Hub";
+}
+
+<style>
+    /* --- CUSTOM CSS --- */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 40px 20px;
+        box-sizing: border-box;
+    }
+
+    .header-container {
+        margin-bottom: 40px;
+        text-align: center;
+        height: 80px; /* Prevents layout shifting during the bounce animation */
+    }
+
+    /* The h1 element we will animate */
+    #animated-title {
+        font-size: 3.5rem;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-weight: 800;
+        cursor: default;
+    }
+
+        /* Styling individual letters for the JS animation */
+        #animated-title span {
+            display: inline-block;
+            transition: transform 0.05s linear;
+        }
+
+    /* Glassmorphism card for the content */
+    .content-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        max-width: 800px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .intro-text {
+        font-size: 1.2rem;
+        color: #d1d5db;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    /* Responsive YouTube Embed Container */
+    .video-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        height: 0;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+</style>
+
+<div class="header-container">
+    <h1 id="animated-title">Welcome, Racha Salamoun!</h1>
+</div>
+
+<div class="content-card">
+    <p class="intro-text">
+        Welcome to your custom ASP.NET Core page! Below is my unofficial AI anthem.
+        Take a look at the header above to see the custom JavaScript animation running in a continuous loop.
+    </p>
+
+    <div class="video-wrapper">
+        <iframe width="560" height="315"
+                src="https://www.youtube.com/embed/gAjR4_CbPpQ"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+        </iframe>
+    </div>
+</div>
+
+<script>
+    // --- CUSTOM JAVASCRIPT ANIMATION ---
+    document.addEventListener("DOMContentLoaded", () => {
+        const titleElement = document.getElementById("animated-title");
+        const text = titleElement.innerText;
+        titleElement.innerHTML = ""; // Clear the original plain text
+
+        // Step 1: Wrap each character in a <span> so we can animate them individually
+        for (let i = 0; i < text.length; i++) {
+            let span = document.createElement("span");
+            // Replace spaces with non-breaking spaces so they don't collapse
+            span.innerText = text[i] === " " ? "\u00A0" : text[i];
+            titleElement.appendChild(span);
+        }
+
+        const spans = titleElement.querySelectorAll("span");
+        let frame = 0;
+
+        // Step 2: Create the continuous loop animation function
+        function animate() {
+            frame++;
+
+            spans.forEach((span, index) => {
+                // Calculate a sine wave offset for a smooth bouncing effect
+                const wave = Math.sin((frame + index * 5) * 0.08) * 12;
+
+                // Calculate dynamic colors to create a scrolling rainbow (Hue rotation)
+                const hue = (frame + index * 10) % 360;
+
+                // Apply the CSS transformations and colors
+                span.style.transform = `translateY(${wave}px)`;
+                span.style.color = `hsl(${hue}, 90%, 65%)`;
+                span.style.textShadow = `0px 4px 15px hsl(${hue}, 90%, 40%)`;
+            });
+
+            // Step 3: Tell the browser to run this function again before the next repaint
+            requestAnimationFrame(animate);
+        }
+
+        // Start the infinite loop
+        animate();
+    });
+</script>
